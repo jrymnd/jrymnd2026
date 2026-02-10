@@ -1,0 +1,88 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import GalleryGrid from "../../components/GalleryGrid.astro";
+import client from "../../lib/sanityClient";
+import { buildSrcSet, urlFor } from "../../lib/sanityImage";
+import { projectBySlugQuery, projectsQuery, siteSettingsQuery } from "../../lib/queries";
+import { renderPortableText } from "../../lib/portableText";
+
+export async function getStaticPaths() {
+  const projects = await client.fetch(projectsQuery);
+
+  return projects.map((project) => ({
+    params: { slug: project.slug.current }
+  }));
+}
+
+const { slug } = Astro.params;
+const [settings, project] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(projectBySlugQuery, { slug })
+]);
+
+if (!project) {
+  throw new Error(`Project not found: ${slug}`);
+}
+
+const siteTitle = settings?.title ?? "Jrymnd Studio";
+const cover = project.coverImage;
+const coverUrl = cover ? urlFor(cover).width(2200).url() : "";
+const coverSrcSet = cover ? buildSrcSet(cover, [800, 1200, 1600, 2200]) : "";
+const coverAlt = cover?.alt || project.title || "Project cover";
+const bodyHtml = renderPortableText(project.body);
+const photos = project.gallery ?? [];
+---
+<Layout
+  title={project.title}
+  siteTitle={siteTitle}
+  description={project.title}
+  theme="dark"
+  showFooter={false}
+  navVariant="overlay"
+  mainClass="relative px-6 md:px-12 lg:px-16 pt-28 pb-16"
+>
+  <section class="flex flex-col gap-6">
+    <p class="eyebrow">Project</p>
+    <h1 class="text-4xl md:text-5xl font-display">{project.title}</h1>
+  </section>
+
+  <section class="mt-10">
+    {coverUrl ? (
+      <div class="overflow-hidden rounded-[2rem] border border-line bg-white/40">
+        <img
+          src={coverUrl}
+          srcset={coverSrcSet}
+          sizes="(min-width: 1024px) 80vw, 95vw"
+          alt={coverAlt}
+          class="w-full h-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    ) : null}
+  </section>
+
+  <section class="mt-12 grid gap-12 lg:grid-cols-[2fr_1fr]">
+    <div class="prose prose-lg max-w-none" set:html={bodyHtml} />
+    <div class="flex flex-col gap-6 text-sm text-muted">
+      <div>
+        <p class="uppercase tracking-[0.3em] text-xs text-muted">Gallery</p>
+        <p class="mt-2">{photos.length} images</p>
+      </div>
+      <div>
+        <p class="uppercase tracking-[0.3em] text-xs text-muted">Medium</p>
+        <p class="mt-2">Digital + film capture</p>
+      </div>
+      <div>
+        <p class="uppercase tracking-[0.3em] text-xs text-muted">Availability</p>
+        <p class="mt-2">Open for editorial briefs</p>
+      </div>
+    </div>
+  </section>
+
+  {photos.length ? (
+    <section class="mt-16 pb-16">
+      <GalleryGrid photos={photos} />
+    </section>
+  ) : null}
+</Layout>

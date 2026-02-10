@@ -1,0 +1,39 @@
+---
+import Layout from "../layouts/BaseLayout.astro";
+import client from "../lib/sanityClient";
+import { pageBySlugQuery, siteSettingsQuery } from "../lib/queries";
+import { renderPortableText } from "../lib/portableText";
+
+const [settings, page] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(pageBySlugQuery, { slug: "info" })
+]);
+
+const siteTitle = settings?.title ?? "Jrymnd Studio";
+const bodyHtml = renderPortableText(page?.sections);
+---
+<Layout
+  title={page?.title ?? "Info"}
+  siteTitle={siteTitle}
+  description={settings?.bio ?? "Information"}
+  showFooter={false}
+  mainClass="proposal"
+>
+  <section class="proposal-hero">
+    <h2 class="proposal-title">{page?.title ?? "Info"}</h2>
+  </section>
+
+  <section class="column-set" style="--column-gap: 4rem; --column-gap-mobile: 3rem;">
+    <div class="column-unit">
+      <div class="lineated" set:html={bodyHtml} />
+    </div>
+    <div class="column-unit">
+      <div class="lineated">
+        <p>
+          Use this page for contact, availability, and a short artist statement. You can edit it
+          in Sanity with a Page document using slug \"info\".
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>

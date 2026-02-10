@@ -1,0 +1,35 @@
+---
+import { buildSrcSet, urlFor } from "../lib/sanityImage";
+
+const { project } = Astro.props;
+const image = project?.coverImage;
+const imageUrl = image ? urlFor(image).width(1200).url() : "";
+const srcSet = image ? buildSrcSet(image) : "";
+const alt = image?.alt || project?.title || "Project cover";
+---
+<a
+  href={`/portfolio/${project.slug.current}`}
+  class="group flex flex-col gap-4 border border-line rounded-2xl p-4 md:p-5 transition hover:-translate-y-1 hover:shadow-soft bg-white/40"
+>
+  <div class="aspect-[4/5] overflow-hidden rounded-xl bg-ink/5">
+    {imageUrl ? (
+      <img
+        src={imageUrl}
+        srcset={srcSet}
+        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+        alt={alt}
+        class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="h-full w-full flex items-center justify-center text-sm text-muted">
+        No image yet
+      </div>
+    )}
+  </div>
+  <div class="flex items-center justify-between">
+    <h3 class="text-lg md:text-xl font-display">{project.title}</h3>
+    <span class="text-xs uppercase tracking-[0.3em] text-muted">View</span>
+  </div>
+</a>

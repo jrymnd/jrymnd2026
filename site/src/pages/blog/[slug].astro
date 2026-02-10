@@ -1,0 +1,61 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import client from "../../lib/sanityClient";
+import { buildSrcSet, urlFor } from "../../lib/sanityImage";
+import { formatDate } from "../../lib/format";
+import { postBySlugQuery, postsQuery, siteSettingsQuery } from "../../lib/queries";
+import { renderPortableText } from "../../lib/portableText";
+
+export async function getStaticPaths() {
+  const posts = await client.fetch(postsQuery);
+
+  return posts.map((post) => ({
+    params: { slug: post.slug.current }
+  }));
+}
+
+const { slug } = Astro.params;
+const [settings, post] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(postBySlugQuery, { slug })
+]);
+
+if (!post) {
+  throw new Error(`Post not found: ${slug}`);
+}
+
+const siteTitle = settings?.title ?? "Jrymnd Studio";
+const hero = post.heroImage;
+const heroUrl = hero ? urlFor(hero).width(2000).url() : "";
+const heroSrcSet = hero ? buildSrcSet(hero, [800, 1200, 1600, 2000]) : "";
+const heroAlt = hero?.alt || post.title || "Post hero";
+const bodyHtml = renderPortableText(post.body);
+const dateLabel = formatDate(post.publishedAt);
+---
+<Layout title={post.title} siteTitle={siteTitle} description={post.title}>
+  <section class="flex flex-col gap-6">
+    <p class="eyebrow">Journal</p>
+    <h1 class="text-4xl md:text-5xl font-display max-w-3xl">{post.title}</h1>
+    <p class="text-sm uppercase tracking-[0.3em] text-muted">{dateLabel}</p>
+  </section>
+
+  {heroUrl ? (
+    <section class="mt-10">
+      <div class="overflow-hidden rounded-[2rem] border border-line bg-white/40">
+        <img
+          src={heroUrl}
+          srcset={heroSrcSet}
+          sizes="(min-width: 1024px) 80vw, 95vw"
+          alt={heroAlt}
+          class="w-full h-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    </section>
+  ) : null}
+
+  <section class="mt-12 pb-16">
+    <div class="prose prose-lg max-w-3xl" set:html={bodyHtml} />
+  </section>
+</Layout>

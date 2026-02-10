@@ -1,0 +1,462 @@
+---
+const pageTitle = "Admin Upload";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f2f3ef;
+        --ink: #10110f;
+        --muted: #61655a;
+        --line: #d8dacd;
+        --surface: #fffef8;
+        --accent: #2f5f3a;
+        --accent-strong: #204327;
+        --error: #8a1f1f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 20% 15%, #ffffff 0%, transparent 28%),
+          radial-gradient(circle at 80% 8%, #eef4ec 0%, transparent 32%),
+          var(--bg);
+      }
+
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 2.5rem 1.2rem 4rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.9rem, 4vw, 2.8rem);
+        letter-spacing: 0.02em;
+      }
+
+      .subhead {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .card {
+        margin-top: 1.4rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        padding: 1rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      label {
+        display: block;
+        font-size: 0.88rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      input,
+      select,
+      button,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        padding: 0.7rem 0.85rem;
+        font: inherit;
+        color: inherit;
+        background: #fff;
+      }
+
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      button.primary:hover {
+        background: var(--accent-strong);
+      }
+
+      button.ghost {
+        background: transparent;
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .dropzone {
+        margin-top: 0.6rem;
+        border: 2px dashed #b8bcae;
+        border-radius: 0.9rem;
+        background: #fbfcf8;
+        padding: 1.2rem;
+        text-align: center;
+      }
+
+      .dropzone.is-dragover {
+        border-color: var(--accent);
+        background: #edf5ee;
+      }
+
+      .hint {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .status {
+        margin-top: 0.9rem;
+        min-height: 1.5rem;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .status.ok {
+        color: var(--accent-strong);
+      }
+
+      .file-list {
+        margin: 0.8rem 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .file-list li {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.6rem;
+        background: #f4f6ef;
+        border-radius: 0.45rem;
+      }
+
+      .term-box {
+        margin-top: 1.4rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: #f8f9f3;
+      }
+
+      .term-box p {
+        margin: 0.45rem 0;
+      }
+
+      code {
+        background: #eef1e4;
+        border-radius: 0.35rem;
+        padding: 0.1rem 0.35rem;
+      }
+
+      @media (max-width: 740px) {
+        .grid.two {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Admin Upload</h1>
+      <p class="subhead">
+        Upload many photos in one go and attach them to one project. This is for your own admin use.
+      </p>
+
+      <section class="term-box">
+        <p><strong>Quick terms:</strong> <code>Project</code> = an album/page on your site.</p>
+        <p><code>Gallery</code> = the list of photos inside that project.</p>
+      </section>
+
+      <section class="card">
+        <div class="grid two">
+          <div>
+            <label for="admin-key">Admin Key</label>
+            <input id="admin-key" type="password" autocomplete="off" placeholder="Paste your admin key" />
+          </div>
+          <div class="grid" style="align-content: end;">
+            <button id="connect-button" class="primary" type="button">Connect</button>
+            <button id="clear-key-button" class="ghost" type="button">Clear Saved Key</button>
+          </div>
+        </div>
+        <p class="hint">
+          Your key is sent only to <code>/.netlify/functions/admin-media</code> and never exposed in page source.
+        </p>
+      </section>
+
+      <section class="card">
+        <form id="upload-form" class="grid" novalidate>
+          <div>
+            <label for="project-select">Project (Album)</label>
+            <select id="project-select" required disabled>
+              <option value="">Connect first to load projects</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="images-input">Images</label>
+            <input id="images-input" name="images" type="file" accept="image/*" multiple required />
+            <div id="dropzone" class="dropzone">
+              Drag files here or use the picker above.
+            </div>
+            <ul id="file-list" class="file-list"></ul>
+          </div>
+
+          <button id="upload-button" class="primary" type="submit" disabled>
+            Upload Images To Project
+          </button>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script is:inline>
+      const endpoint = "/.netlify/functions/admin-media";
+      const storageKey = "jrymnd_admin_upload_key";
+
+      const keyInput = document.querySelector("#admin-key");
+      const connectButton = document.querySelector("#connect-button");
+      const clearKeyButton = document.querySelector("#clear-key-button");
+      const projectSelect = document.querySelector("#project-select");
+      const form = document.querySelector("#upload-form");
+      const fileInput = document.querySelector("#images-input");
+      const dropzone = document.querySelector("#dropzone");
+      const fileList = document.querySelector("#file-list");
+      const uploadButton = document.querySelector("#upload-button");
+      const statusNode = document.querySelector("#status");
+
+      function setStatus(message, tone = "muted") {
+        statusNode.textContent = message;
+        statusNode.classList.remove("error", "ok");
+        if (tone === "error") {
+          statusNode.classList.add("error");
+        }
+        if (tone === "ok") {
+          statusNode.classList.add("ok");
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+        const units = ["B", "KB", "MB", "GB"];
+        const power = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const value = bytes / Math.pow(1024, power);
+        return `${value.toFixed(power === 0 ? 0 : 1)} ${units[power]}`;
+      }
+
+      function renderFileList() {
+        fileList.innerHTML = "";
+        const files = Array.from(fileInput.files || []);
+        if (!files.length) {
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        files.forEach((file) => {
+          const item = document.createElement("li");
+          item.textContent = `${file.name} (${formatBytes(file.size)})`;
+          fragment.appendChild(item);
+        });
+        fileList.appendChild(fragment);
+      }
+
+      function setFiles(files) {
+        if (!files.length) {
+          return;
+        }
+
+        const transfer = new DataTransfer();
+        files.forEach((file) => transfer.items.add(file));
+        fileInput.files = transfer.files;
+        renderFileList();
+      }
+
+      async function loadProjects() {
+        const key = keyInput.value.trim();
+        if (!key) {
+          setStatus("Add your admin key first.", "error");
+          return;
+        }
+
+        setStatus("Loading projects...");
+        connectButton.disabled = true;
+
+        try {
+          const response = await fetch(endpoint, {
+            headers: {
+              "x-admin-key": key
+            }
+          });
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(payload.error || `Request failed with ${response.status}`);
+          }
+
+          const projects = Array.isArray(payload.projects) ? payload.projects : [];
+          projectSelect.innerHTML = "";
+
+          if (!projects.length) {
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "No projects found";
+            projectSelect.appendChild(option);
+            projectSelect.disabled = true;
+            uploadButton.disabled = true;
+            setStatus("Connected, but no projects were found.", "error");
+            return;
+          }
+
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "Select a project";
+          projectSelect.appendChild(placeholder);
+
+          projects.forEach((project) => {
+            const option = document.createElement("option");
+            option.value = project._id;
+            option.textContent = project.slug
+              ? `${project.title} (${project.slug})`
+              : project.title;
+            projectSelect.appendChild(option);
+          });
+
+          projectSelect.disabled = false;
+          uploadButton.disabled = false;
+          localStorage.setItem(storageKey, key);
+          setStatus(`Connected. Loaded ${projects.length} projects.`, "ok");
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : "Could not load projects.", "error");
+        } finally {
+          connectButton.disabled = false;
+        }
+      }
+
+      function preventDefaults(event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, preventDefaults);
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, () => dropzone.classList.add("is-dragover"));
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, () => dropzone.classList.remove("is-dragover"));
+      });
+
+      dropzone.addEventListener("drop", (event) => {
+        const files = Array.from(event.dataTransfer?.files || []);
+        setFiles(files);
+      });
+
+      fileInput.addEventListener("change", renderFileList);
+
+      connectButton.addEventListener("click", loadProjects);
+
+      clearKeyButton.addEventListener("click", () => {
+        localStorage.removeItem(storageKey);
+        keyInput.value = "";
+        setStatus("Saved key cleared.");
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const key = keyInput.value.trim();
+        const projectId = projectSelect.value;
+        const files = Array.from(fileInput.files || []);
+
+        if (!key) {
+          setStatus("Missing admin key.", "error");
+          return;
+        }
+
+        if (!projectId) {
+          setStatus("Select a project first.", "error");
+          return;
+        }
+
+        if (!files.length) {
+          setStatus("Select at least one image.", "error");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("projectId", projectId);
+        files.forEach((file) => formData.append("images", file, file.name));
+
+        uploadButton.disabled = true;
+        connectButton.disabled = true;
+        setStatus(`Uploading ${files.length} image(s)...`);
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "x-admin-key": key
+            },
+            body: formData
+          });
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(payload.error || `Upload failed with ${response.status}`);
+          }
+
+          fileInput.value = "";
+          renderFileList();
+          setStatus(`Upload complete. Added ${payload.uploadedCount || 0} image(s).`, "ok");
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : "Upload failed.", "error");
+        } finally {
+          connectButton.disabled = false;
+          uploadButton.disabled = false;
+        }
+      });
+
+      const savedKey = localStorage.getItem(storageKey);
+      if (savedKey) {
+        keyInput.value = savedKey;
+        loadProjects();
+      }
+    </script>
+  </body>
+</html>

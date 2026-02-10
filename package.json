@@ -1,0 +1,14 @@
+{
+  "name": "jrymnd2026-portfolio",
+  "private": true,
+  "workspaces": [
+    "site",
+    "studio"
+  ],
+  "scripts": {
+    "dev": "npm --workspace site run dev",
+    "dev:studio": "npm --workspace studio run dev",
+    "build": "npm --workspace site run build",
+    "build:studio": "npm --workspace studio run build"
+  }
+}

@@ -1,0 +1,79 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import client from "../../lib/sanityClient";
+import { urlFor } from "../../lib/sanityImage";
+import { projectsQuery, siteSettingsQuery } from "../../lib/queries";
+import indexPreviewScript from "../../scripts/indexPreview?url";
+
+const [settings, projects] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(projectsQuery)
+]);
+
+const siteTitle = settings?.title ?? "Jrymnd Studio";
+const allProjects = projects ?? [];
+const firstProject = allProjects[0];
+const previewUrl = firstProject?.coverImage
+  ? urlFor(firstProject.coverImage).width(1800).url()
+  : "";
+const previewAlt = firstProject?.coverImage?.alt || firstProject?.title || "Project preview";
+---
+<Layout
+  title="Index"
+  siteTitle={siteTitle}
+  description="Project index"
+  theme="dark"
+  showFooter={false}
+  navVariant="overlay"
+  mainClass="relative px-6 md:px-12 lg:px-16 pt-28 pb-16"
+>
+  <section class="grid gap-12 lg:grid-cols-[1fr_2fr] items-start">
+    <div class="flex flex-col gap-10">
+      <div>
+        <p class="eyebrow">Index</p>
+        <h1 class="text-3xl md:text-4xl font-display mt-4">Selected albums</h1>
+      </div>
+      <div class="index-list">
+        {allProjects.length ? (
+          allProjects.map((project, index) => {
+            const linkImage = project?.coverImage
+              ? urlFor(project.coverImage).width(1800).url()
+              : "";
+            const alt = project?.coverImage?.alt || project?.title || "Project cover";
+
+            return (
+              <a
+                href={`/portfolio/${project.slug.current}`}
+                class={`index-link ${index === 0 ? "is-active" : ""}`}
+                data-preview-src={linkImage}
+                data-preview-alt={alt}
+                aria-current={index === 0 ? "page" : undefined}
+              >
+                {project.title}
+              </a>
+            );
+          })
+        ) : (
+          <p class="text-sm text-muted uppercase tracking-[0.2em]">Add projects in Sanity.</p>
+        )}
+      </div>
+    </div>
+    <div class="index-preview" data-index-preview>
+      {previewUrl ? (
+        <img
+          src={previewUrl}
+          alt={previewAlt}
+          class="h-full w-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <div class="h-full w-full flex items-center justify-center text-sm text-muted">
+          Add a cover image to your projects.
+        </div>
+      )}
+    </div>
+  </section>
+
+  <script type="module" src={indexPreviewScript}></script>
+</Layout>

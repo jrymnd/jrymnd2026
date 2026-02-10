@@ -1,0 +1,46 @@
+---
+import { buildSrcSet, urlFor } from "../lib/sanityImage";
+
+const { photos = [] } = Astro.props;
+---
+<div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+  {photos.map((photo) => {
+    const imageUrl = photo?.image ? urlFor(photo.image).width(1600).url() : "";
+    const lightboxUrl = photo?.image ? urlFor(photo.image).width(2200).url() : "";
+    const srcSet = photo?.image ? buildSrcSet(photo.image, [400, 800, 1200, 1600]) : "";
+    const alt = photo?.alt || photo?.title || "Gallery photo";
+    const caption = photo?.caption || "";
+
+    return (
+      <figure
+        class="flex flex-col gap-3"
+        data-lightbox-item
+        data-lightbox-src={lightboxUrl || imageUrl}
+        data-lightbox-alt={alt}
+        data-lightbox-caption={caption}
+        tabindex={lightboxUrl ? 0 : undefined}
+      >
+        <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-ink/5">
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              srcset={srcSet}
+              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 45vw, 90vw"
+              alt={alt}
+              class="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div class="h-full w-full flex items-center justify-center text-sm text-muted">
+              No image yet
+            </div>
+          )}
+        </div>
+        {photo?.caption ? (
+          <figcaption class="text-sm text-muted">{photo.caption}</figcaption>
+        ) : null}
+      </figure>
+    );
+  })}
+</div>

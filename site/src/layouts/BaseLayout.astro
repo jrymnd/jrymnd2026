@@ -1,0 +1,58 @@
+---
+import "../styles/global.css";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import parallaxScript from "../scripts/parallax?url";
+import lightboxScript from "../scripts/lightbox?raw";
+
+const {
+  title,
+  siteTitle = "Jrymnd Studio",
+  description = "",
+  theme = "light",
+  showNav = true,
+  showFooter = true,
+  mainClass = "",
+  navLinks,
+  navVariant
+} = Astro.props;
+const pageTitle = title ? `${title} - ${siteTitle}` : siteTitle;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description || siteTitle} />
+    <title>{pageTitle}</title>
+  </head>
+  <body class="text-ink" data-theme={theme}>
+    <div class="min-h-screen flex flex-col">
+      {showNav ? <SiteNav siteTitle={siteTitle} links={navLinks} variant={navVariant} /> : null}
+      <main class={`flex-1 ${mainClass || "px-6 md:px-12 lg:px-16"}`}>
+        <slot />
+      </main>
+      <div id="lightbox" class="lightbox" data-open="false" aria-hidden="true" role="dialog">
+        <div class="lightbox-backdrop" data-lightbox-close></div>
+        <div class="lightbox-inner">
+          <button class="lightbox-close" type="button" data-lightbox-close>
+            Close
+          </button>
+          <button class="lightbox-nav lightbox-prev" type="button" data-lightbox-prev>
+            Prev
+          </button>
+          <figure class="lightbox-figure">
+            <img src="" alt="" loading="eager" decoding="async" />
+            <figcaption class="caption" data-lightbox-caption></figcaption>
+          </figure>
+          <button class="lightbox-nav lightbox-next" type="button" data-lightbox-next>
+            Next
+          </button>
+        </div>
+      </div>
+      {showFooter ? <SiteFooter siteTitle={siteTitle} /> : null}
+    </div>
+    <script type="module" src={parallaxScript}></script>
+    <script type="module" set:html={lightboxScript}></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import client from "../../lib/sanityClient";
+import { postsQuery, siteSettingsQuery } from "../../lib/queries";
+
+const [settings, posts] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(postsQuery)
+]);
+
+const siteTitle = settings?.title ?? "Jrymnd Studio";
+const allPosts = posts ?? [];
+---
+<Layout title="Journal" siteTitle={siteTitle} description="Notes, essays, and behind-the-scenes stories.">
+  <section class="flex flex-col gap-6">
+    <SectionHeading title="Journal" subtitle="Posts" />
+    <p class="text-lg text-muted max-w-2xl">
+      Essays and behind-the-scenes entries on process, location, and collaboration.
+    </p>
+  </section>
+
+  <section class="mt-12 pb-16">
+    <div class="grid gap-6 md:grid-cols-2">
+      {allPosts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  </section>
+</Layout>
