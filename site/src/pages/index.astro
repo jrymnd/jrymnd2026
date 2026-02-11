@@ -2,12 +2,16 @@
 import Layout from "../layouts/BaseLayout.astro";
 import client from "../lib/sanityClient";
 import { buildSrcSet, urlFor } from "../lib/sanityImage";
-import { siteSettingsQuery } from "../lib/queries";
+import { photosQuery, siteSettingsQuery } from "../lib/queries";
 
-const settings = await client.fetch(siteSettingsQuery);
+const [settings, photos] = await Promise.all([
+  client.fetch(siteSettingsQuery),
+  client.fetch(photosQuery)
+]);
 
 const siteTitle = settings?.title ?? "Jrymnd Studio";
 const homeSectionProjects = settings?.homeSectionProjects ?? {};
+const allPhotos = photos ?? [];
 
 const sectionOneProject = homeSectionProjects?.sectionOneProject;
 const sectionTwoProject = homeSectionProjects?.sectionTwoProject;
@@ -16,12 +20,31 @@ const sectionFourProject = homeSectionProjects?.sectionFourProject;
 const sectionFiveProject = homeSectionProjects?.sectionFiveProject;
 const sectionSixProject = homeSectionProjects?.sectionSixProject;
 
-const sectionOne = sectionOneProject?.gallery ?? [];
-const sectionTwo = sectionTwoProject?.gallery ?? [];
-const sectionThree = sectionThreeProject?.gallery ?? [];
-const sectionFour = sectionFourProject?.gallery ?? [];
-const sectionFive = sectionFiveProject?.gallery ?? [];
-const sectionSix = sectionSixProject?.gallery ?? [];
+const fallbackSectionOne = allPhotos.slice(0, 6);
+const fallbackSectionTwo = allPhotos.slice(6, 9);
+const fallbackSectionThree = allPhotos.slice(9, 17);
+const fallbackSectionFour = allPhotos.slice(17, 21);
+const fallbackSectionFive = allPhotos.slice(21, 23);
+const fallbackSectionSix = allPhotos.slice(23, 31);
+
+const sectionOne = sectionOneProject?.gallery?.length
+  ? sectionOneProject.gallery
+  : fallbackSectionOne;
+const sectionTwo = sectionTwoProject?.gallery?.length
+  ? sectionTwoProject.gallery
+  : fallbackSectionTwo;
+const sectionThree = sectionThreeProject?.gallery?.length
+  ? sectionThreeProject.gallery
+  : fallbackSectionThree;
+const sectionFour = sectionFourProject?.gallery?.length
+  ? sectionFourProject.gallery
+  : fallbackSectionFour;
+const sectionFive = sectionFiveProject?.gallery?.length
+  ? sectionFiveProject.gallery
+  : fallbackSectionFive;
+const sectionSix = sectionSixProject?.gallery?.length
+  ? sectionSixProject.gallery
+  : fallbackSectionSix;
 
 const sectionOneSpans = [1, 1, 1, 1, 2, 1];
 const sectionThreeSpans = [1, 1, 1, 1, 2, 2, 2, 2];
