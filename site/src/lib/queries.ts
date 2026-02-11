@@ -4,7 +4,87 @@ export const siteSettingsQuery = groq`
   *[_type == "siteSettings"][0]{
     title,
     bio,
-    socialLinks
+    socialLinks,
+    homeSectionProjects{
+      sectionOneProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      },
+      sectionTwoProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      },
+      sectionThreeProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      },
+      sectionFourProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      },
+      sectionFiveProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      },
+      sectionSixProject->{
+        _id,
+        title,
+        slug,
+        gallery[]{
+          _key,
+          "title": select(_type == "reference" => @->title, true => title),
+          "image": select(_type == "reference" => @->image, true => @),
+          "alt": select(_type == "reference" => @->alt, true => alt),
+          "caption": select(_type == "reference" => @->caption, true => caption),
+          "tags": select(_type == "reference" => @->tags, true => tags)
+        }
+      }
+    }
   }
 `;
 

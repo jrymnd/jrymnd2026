@@ -44,6 +44,52 @@ export const siteSettings = defineType({
           ]
         })
       ]
+    }),
+    defineField({
+      name: "homeSectionProjects",
+      title: "Home Section Albums",
+      description:
+        "Assign which project (album) feeds each numbered section on the homepage.",
+      type: "object",
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: "sectionOneProject",
+          title: "Section 1 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        }),
+        defineField({
+          name: "sectionTwoProject",
+          title: "Section 2 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        }),
+        defineField({
+          name: "sectionThreeProject",
+          title: "Section 3 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        }),
+        defineField({
+          name: "sectionFourProject",
+          title: "Section 4 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        }),
+        defineField({
+          name: "sectionFiveProject",
+          title: "Section 5 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        }),
+        defineField({
+          name: "sectionSixProject",
+          title: "Section 6 Album",
+          type: "reference",
+          to: [{ type: "project" }]
+        })
+      ]
     })
   ]
 });

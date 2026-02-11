@@ -4,6 +4,7 @@ import { createClient } from "@sanity/client";
 const DEFAULT_API_VERSION = "2023-10-01";
 const MAX_FILES_PER_REQUEST = 40;
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+const MAX_SLUG_LENGTH = 96;
 
 function json(statusCode, body) {
   return {
@@ -111,6 +112,33 @@ function toTitleFromFilename(filename) {
     .join(" ");
 }
 
+function slugify(input) {
+  const normalized = String(input || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (!normalized) {
+    return "";
+  }
+
+  return normalized.slice(0, MAX_SLUG_LENGTH);
+}
+
+async function parseJsonBody(event) {
+  const raw = Buffer.from(
+    event.body || "",
+    event.isBase64Encoded ? "base64" : "utf8"
+  ).toString("utf8");
+
+  if (!raw.trim()) {
+    return {};
+  }
+
+  return JSON.parse(raw);
+}
+
 async function parseFormData(event) {
   const headers = new Headers();
   for (const [key, value] of Object.entries(event.headers || {})) {
@@ -141,6 +169,64 @@ async function listProjects(client) {
 
   const projects = await client.fetch(query);
   return json(200, { projects });
+}
+
+async function ensureUniqueSlug(client, preferred) {
+  const base = slugify(preferred) || `project-${Date.now()}`;
+  let candidate = base;
+  let suffix = 2;
+
+  while (true) {
+    const count = await client.fetch(
+      `count(*[_type == "project" && slug.current == $slug])`,
+      { slug: candidate }
+    );
+
+    if (!count) {
+      return candidate;
+    }
+
+    const suffixText = `-${suffix}`;
+    candidate = `${base.slice(0, MAX_SLUG_LENGTH - suffixText.length)}${suffixText}`;
+    suffix += 1;
+  }
+}
+
+async function createProject(event, client) {
+  let payload;
+  try {
+    payload = await parseJsonBody(event);
+  } catch {
+    return json(400, { error: "Invalid JSON body." });
+  }
+
+  const title = String(payload?.title || "").trim();
+  if (!title) {
+    return json(400, { error: "Missing required field: title" });
+  }
+
+  const requestedSlug = String(payload?.slug || "").trim();
+  const uniqueSlug = await ensureUniqueSlug(client, requestedSlug || title);
+
+  const created = await client.create({
+    _type: "project",
+    title,
+    slug: {
+      _type: "slug",
+      current: uniqueSlug
+    },
+    gallery: [],
+    body: []
+  });
+
+  return json(200, {
+    ok: true,
+    project: {
+      _id: created._id,
+      title: created.title,
+      slug: created?.slug?.current || uniqueSlug
+    }
+  });
 }
 
 async function uploadImages(event, client) {
@@ -260,6 +346,11 @@ export async function handler(event) {
     }
 
     if (event.httpMethod === "POST") {
+      const contentType = getHeader(event.headers, "content-type").toLowerCase();
+      if (contentType.includes("application/json")) {
+        return await createProject(event, client);
+      }
+
       return await uploadImages(event, client);
     }
 

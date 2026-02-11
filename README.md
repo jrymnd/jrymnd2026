@@ -59,7 +59,7 @@ sanity deploy
 
 ## Content model
 
-- `siteSettings`: title, bio, socialLinks
+- `siteSettings`: title, bio, socialLinks, homeSectionProjects
 - `page`: title, slug, sections[]
 - `project`: title, slug, coverImage, gallery[], body
 - `post`: title, slug, publishedAt, body, heroImage
@@ -103,6 +103,7 @@ Studio is configured with `basePath: "/studio"`. If you prefer hosting it at the
 The site now includes an admin uploader at `/admin`:
 
 - Connect with your `ADMIN_UPLOAD_KEY`
+- Create new projects (albums) directly from the page
 - Select a project (think of this as an album)
 - Drag/drop many images and upload in one request
 - Uploaded files are appended to that project's `gallery` array
@@ -115,3 +116,7 @@ Terminology:
 
 - `project` = album/page
 - `gallery` = list of images inside that project
+
+Homepage mapping:
+
+- In Sanity Studio -> Site Settings -> Home Section Albums, assign which project feeds Section 1-6 on the homepage.

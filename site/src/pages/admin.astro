@@ -218,6 +218,33 @@ const pageTitle = "Admin Upload";
       </section>
 
       <section class="card">
+        <form id="project-form" class="grid" novalidate>
+          <div class="grid two">
+            <div>
+              <label for="project-title-input">New Project (Album) Title</label>
+              <input
+                id="project-title-input"
+                type="text"
+                placeholder="Example: Yosemite Winter 2026"
+                required
+              />
+            </div>
+            <div>
+              <label for="project-slug-input">Slug (optional)</label>
+              <input
+                id="project-slug-input"
+                type="text"
+                placeholder="Auto-generated from title"
+              />
+            </div>
+          </div>
+          <button id="create-project-button" class="ghost" type="submit">
+            Create Project
+          </button>
+        </form>
+      </section>
+
+      <section class="card">
         <form id="upload-form" class="grid" novalidate>
           <div>
             <label for="project-select">Project (Album)</label>
@@ -250,6 +277,10 @@ const pageTitle = "Admin Upload";
       const keyInput = document.querySelector("#admin-key");
       const connectButton = document.querySelector("#connect-button");
       const clearKeyButton = document.querySelector("#clear-key-button");
+      const projectForm = document.querySelector("#project-form");
+      const projectTitleInput = document.querySelector("#project-title-input");
+      const projectSlugInput = document.querySelector("#project-slug-input");
+      const createProjectButton = document.querySelector("#create-project-button");
       const projectSelect = document.querySelector("#project-select");
       const form = document.querySelector("#upload-form");
       const fileInput = document.querySelector("#images-input");
@@ -257,6 +288,7 @@ const pageTitle = "Admin Upload";
       const fileList = document.querySelector("#file-list");
       const uploadButton = document.querySelector("#upload-button");
       const statusNode = document.querySelector("#status");
+      let slugEdited = false;
 
       function setStatus(message, tone = "muted") {
         statusNode.textContent = message;
@@ -304,7 +336,46 @@ const pageTitle = "Admin Upload";
         renderFileList();
       }
 
-      async function loadProjects() {
+      function dragPayloadHasFiles(event) {
+        const types = Array.from(event.dataTransfer?.types || []);
+        return (
+          types.includes("Files") ||
+          types.includes("public.file-url") ||
+          types.includes("application/x-moz-file")
+        );
+      }
+
+      function extractDroppedFiles(event) {
+        const transfer = event.dataTransfer;
+        if (!transfer) {
+          return [];
+        }
+
+        const filesFromItems = Array.from(transfer.items || [])
+          .map((item) => (item.kind === "file" ? item.getAsFile() : null))
+          .filter((file) => file && Number(file.size || 0) > 0);
+
+        if (filesFromItems.length) {
+          return filesFromItems;
+        }
+
+        return Array.from(transfer.files || []).filter(
+          (file) => Number(file?.size || 0) > 0
+        );
+      }
+
+      function slugify(input) {
+        return String(input || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 96);
+      }
+
+      async function loadProjects(options = {}) {
+        const selectedProjectId = options.selectedProjectId || projectSelect.value || "";
+        const showConnectedMessage = options.showConnectedMessage !== false;
         const key = keyInput.value.trim();
         if (!key) {
           setStatus("Add your admin key first.", "error");
@@ -356,8 +427,18 @@ const pageTitle = "Admin Upload";
 
           projectSelect.disabled = false;
           uploadButton.disabled = false;
+          if (selectedProjectId) {
+            const selectedOption = projectSelect.querySelector(
+              `option[value="${selectedProjectId}"]`
+            );
+            if (selectedOption) {
+              projectSelect.value = selectedProjectId;
+            }
+          }
           localStorage.setItem(storageKey, key);
-          setStatus(`Connected. Loaded ${projects.length} projects.`, "ok");
+          if (showConnectedMessage) {
+            setStatus(`Connected. Loaded ${projects.length} projects.`, "ok");
+          }
         } catch (error) {
           setStatus(error instanceof Error ? error.message : "Could not load projects.", "error");
         } finally {
@@ -378,23 +459,108 @@ const pageTitle = "Admin Upload";
         dropzone.addEventListener(eventName, () => dropzone.classList.add("is-dragover"));
       });
 
+      dropzone.addEventListener("dragover", (event) => {
+        if (!event.dataTransfer) {
+          return;
+        }
+
+        event.dataTransfer.dropEffect = dragPayloadHasFiles(event) ? "copy" : "none";
+      });
+
       ["dragleave", "drop"].forEach((eventName) => {
         dropzone.addEventListener(eventName, () => dropzone.classList.remove("is-dragover"));
       });
 
       dropzone.addEventListener("drop", (event) => {
-        const files = Array.from(event.dataTransfer?.files || []);
+        const files = extractDroppedFiles(event);
+        if (!files.length) {
+          setStatus(
+            "No file objects detected from drag source. Lightroom may block direct drag-to-browser. Export to Finder/Desktop, then drop files here.",
+            "error"
+          );
+          return;
+        }
+
         setFiles(files);
+        setStatus(`${files.length} file(s) ready to upload.`, "ok");
       });
 
       fileInput.addEventListener("change", renderFileList);
 
       connectButton.addEventListener("click", loadProjects);
 
+      projectTitleInput.addEventListener("input", () => {
+        if (!slugEdited || !projectSlugInput.value.trim()) {
+          projectSlugInput.value = slugify(projectTitleInput.value);
+        }
+      });
+
+      projectSlugInput.addEventListener("input", () => {
+        slugEdited = projectSlugInput.value.trim().length > 0;
+      });
+
       clearKeyButton.addEventListener("click", () => {
         localStorage.removeItem(storageKey);
         keyInput.value = "";
         setStatus("Saved key cleared.");
+      });
+
+      projectForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const key = keyInput.value.trim();
+        const title = projectTitleInput.value.trim();
+        const slug = projectSlugInput.value.trim();
+
+        if (!key) {
+          setStatus("Add your admin key first.", "error");
+          return;
+        }
+
+        if (!title) {
+          setStatus("Project title is required.", "error");
+          return;
+        }
+
+        createProjectButton.disabled = true;
+        connectButton.disabled = true;
+        setStatus("Creating project...");
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "x-admin-key": key,
+              "content-type": "application/json"
+            },
+            body: JSON.stringify({
+              title,
+              slug
+            })
+          });
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(payload.error || `Create failed with ${response.status}`);
+          }
+
+          projectTitleInput.value = "";
+          projectSlugInput.value = "";
+          slugEdited = false;
+          await loadProjects({
+            selectedProjectId: payload?.project?._id || "",
+            showConnectedMessage: false
+          });
+          setStatus(
+            `Project created: ${payload?.project?.title || title} (${payload?.project?.slug || "new"})`,
+            "ok"
+          );
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : "Project creation failed.", "error");
+        } finally {
+          createProjectButton.disabled = false;
+          connectButton.disabled = false;
+        }
       });
 
       form.addEventListener("submit", async (event) => {

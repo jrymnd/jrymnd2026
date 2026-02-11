@@ -2,28 +2,39 @@
 import Layout from "../layouts/BaseLayout.astro";
 import client from "../lib/sanityClient";
 import { buildSrcSet, urlFor } from "../lib/sanityImage";
-import { photosQuery, siteSettingsQuery } from "../lib/queries";
+import { siteSettingsQuery } from "../lib/queries";
 
-const [settings, photos] = await Promise.all([
-  client.fetch(siteSettingsQuery),
-  client.fetch(photosQuery)
-]);
+const settings = await client.fetch(siteSettingsQuery);
 
 const siteTitle = settings?.title ?? "Jrymnd Studio";
-const allPhotos = photos ?? [];
+const homeSectionProjects = settings?.homeSectionProjects ?? {};
 
-const sectionOne = allPhotos.slice(0, 6);
-const sectionTwo = allPhotos.slice(6, 9);
-const sectionThree = allPhotos.slice(9, 17);
-const sectionFour = allPhotos.slice(17, 21);
-const sectionFive = allPhotos.slice(21, 23);
-const sectionSix = allPhotos.slice(23, 31);
+const sectionOneProject = homeSectionProjects?.sectionOneProject;
+const sectionTwoProject = homeSectionProjects?.sectionTwoProject;
+const sectionThreeProject = homeSectionProjects?.sectionThreeProject;
+const sectionFourProject = homeSectionProjects?.sectionFourProject;
+const sectionFiveProject = homeSectionProjects?.sectionFiveProject;
+const sectionSixProject = homeSectionProjects?.sectionSixProject;
+
+const sectionOne = sectionOneProject?.gallery ?? [];
+const sectionTwo = sectionTwoProject?.gallery ?? [];
+const sectionThree = sectionThreeProject?.gallery ?? [];
+const sectionFour = sectionFourProject?.gallery ?? [];
+const sectionFive = sectionFiveProject?.gallery ?? [];
+const sectionSix = sectionSixProject?.gallery ?? [];
 
 const sectionOneSpans = [1, 1, 1, 1, 2, 1];
 const sectionThreeSpans = [1, 1, 1, 1, 2, 2, 2, 2];
 const sectionFourSpans = [1, 1, 1, 2];
 
 const fallbackCaption = "Lorem Ipsum";
+
+const sectionOneHeading = sectionOneProject?.title || "LACINIA VELIT";
+const sectionTwoHeading = sectionTwoProject?.title || "EFICITU ELIT";
+const sectionThreeHeading = sectionThreeProject?.title || "IPSUM DOLOR";
+const sectionFourHeading = sectionFourProject?.title || "DEUS REX";
+const sectionFiveHeading = sectionFiveProject?.title || "EX LOREM";
+const sectionSixHeading = sectionSixProject?.title || "AMET EST";
 ---
 <Layout
   title="Home"
@@ -80,7 +91,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">1</span>
-      <h1>LACINIA VELIT</h1>
+      <h1>{sectionOneHeading}</h1>
     </div>
         <div class="gallery-grid" style="--columns: 4; --gutter: 4rem; --mobile-columns: 1;">
           {sectionOne.map((photo, index) => {
@@ -125,7 +136,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">2</span>
-      <h1>EFICITU ELIT</h1>
+      <h1>{sectionTwoHeading}</h1>
     </div>
     <div class="gallery-columnized" style="--columns: 3; --gutter: 4rem; --mobile-columns: 1;">
       {sectionTwo.map((photo) => {
@@ -168,7 +179,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">3</span>
-      <h1>IPSUM DOLOR</h1>
+      <h1>{sectionThreeHeading}</h1>
     </div>
     <div class="gallery-grid" style="--columns: 4; --gutter: 4rem; --mobile-columns: 1;">
       {sectionThree.map((photo, index) => {
@@ -213,7 +224,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">4</span>
-      <h1>DEUS REX</h1>
+      <h1>{sectionFourHeading}</h1>
     </div>
     <div class="gallery-grid" style="--columns: 3; --gutter: 4rem; --mobile-columns: 1;">
       {sectionFour.map((photo, index) => {
@@ -258,7 +269,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">5</span>
-      <h1>EX LOREM</h1>
+      <h1>{sectionFiveHeading}</h1>
     </div>
     <div class="gallery-grid" style="--columns: 2; --gutter: 4rem; --mobile-columns: 1;">
       {sectionFive.map((photo) => {
@@ -302,7 +313,7 @@ const fallbackCaption = "Lorem Ipsum";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">6</span>
-      <h1>AMET EST</h1>
+      <h1>{sectionSixHeading}</h1>
     </div>
     <div class="gallery-grid" style="--columns: 3; --gutter: 4rem; --mobile-columns: 1;">
       {sectionSix.map((photo) => {

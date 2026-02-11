@@ -17,10 +17,20 @@ export type SocialLink = {
   url: string;
 };
 
+export type HomeSectionProjects = {
+  sectionOneProject?: Project;
+  sectionTwoProject?: Project;
+  sectionThreeProject?: Project;
+  sectionFourProject?: Project;
+  sectionFiveProject?: Project;
+  sectionSixProject?: Project;
+};
+
 export type SiteSettings = {
   title: string;
   bio?: string;
   socialLinks?: SocialLink[];
+  homeSectionProjects?: HomeSectionProjects;
 };
 
 export type Photo = {
