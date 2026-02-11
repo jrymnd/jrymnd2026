@@ -11,7 +11,10 @@ const [settings, photos] = await Promise.all([
 
 const siteTitle = settings?.title ?? "Jrymnd Studio";
 const homeSectionProjects = settings?.homeSectionProjects ?? {};
+const fallbackProjects = settings?.fallbackProjects ?? [];
 const allPhotos = photos ?? [];
+const pooledProjectPhotos = fallbackProjects.flatMap((project) => project?.gallery ?? []);
+const pooledPhotos = [...pooledProjectPhotos, ...allPhotos];
 
 const sectionOneProject = homeSectionProjects?.sectionOneProject;
 const sectionTwoProject = homeSectionProjects?.sectionTwoProject;
@@ -20,12 +23,12 @@ const sectionFourProject = homeSectionProjects?.sectionFourProject;
 const sectionFiveProject = homeSectionProjects?.sectionFiveProject;
 const sectionSixProject = homeSectionProjects?.sectionSixProject;
 
-const fallbackSectionOne = allPhotos.slice(0, 6);
-const fallbackSectionTwo = allPhotos.slice(6, 9);
-const fallbackSectionThree = allPhotos.slice(9, 17);
-const fallbackSectionFour = allPhotos.slice(17, 21);
-const fallbackSectionFive = allPhotos.slice(21, 23);
-const fallbackSectionSix = allPhotos.slice(23, 31);
+const fallbackSectionOne = pooledPhotos.slice(0, 6);
+const fallbackSectionTwo = pooledPhotos.slice(6, 9);
+const fallbackSectionThree = pooledPhotos.slice(9, 17);
+const fallbackSectionFour = pooledPhotos.slice(17, 21);
+const fallbackSectionFive = pooledPhotos.slice(21, 23);
+const fallbackSectionSix = pooledPhotos.slice(23, 31);
 
 const sectionOne = sectionOneProject?.gallery?.length
   ? sectionOneProject.gallery

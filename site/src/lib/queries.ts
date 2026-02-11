@@ -84,6 +84,19 @@ export const siteSettingsQuery = groq`
           "tags": select(_type == "reference" => @->tags, true => tags)
         }
       }
+    },
+    fallbackProjects: *[_type == "project"] | order(_createdAt desc)[0...12]{
+      _id,
+      title,
+      slug,
+      gallery[]{
+        _key,
+        "title": select(_type == "reference" => @->title, true => title),
+        "image": select(_type == "reference" => @->image, true => @),
+        "alt": select(_type == "reference" => @->alt, true => alt),
+        "caption": select(_type == "reference" => @->caption, true => caption),
+        "tags": select(_type == "reference" => @->tags, true => tags)
+      }
     }
   }
 `;
