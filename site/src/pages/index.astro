@@ -55,7 +55,7 @@ const sectionFourSpans = [1, 1, 1, 2];
 
 const fallbackCaption = "Lorem Ipsum";
 
-const sectionOneHeading = sectionOneProject?.title || "LACINIA VELIT";
+const sectionOneHeading = sectionOneProject?.title || fallbackProjects?.[0]?.title || "LACINIA VELIT";
 const sectionTwoHeading = sectionTwoProject?.title || "EFICITU ELIT";
 const sectionThreeHeading = sectionThreeProject?.title || "IPSUM DOLOR";
 const sectionFourHeading = sectionFourProject?.title || "DEUS REX";
