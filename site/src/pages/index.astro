@@ -10,14 +10,12 @@ const siteTitle = settings?.title ?? "Jrymnd Studio";
 const homeSectionProjects = settings?.homeSectionProjects ?? {};
 
 const sectionOneProject = homeSectionProjects?.sectionOneProject;
-const sectionTwoProject = homeSectionProjects?.sectionTwoProject;
 const sectionThreeProject = homeSectionProjects?.sectionThreeProject;
 const sectionFourProject = homeSectionProjects?.sectionFourProject;
 const sectionFiveProject = homeSectionProjects?.sectionFiveProject;
 const sectionSixProject = homeSectionProjects?.sectionSixProject;
 
 const sectionOne = sectionOneProject?.gallery ?? [];
-const sectionTwo = sectionTwoProject?.gallery ?? [];
 const sectionThree = sectionThreeProject?.gallery ?? [];
 const sectionFour = sectionFourProject?.gallery ?? [];
 const sectionFive = sectionFiveProject?.gallery ?? [];
@@ -30,7 +28,6 @@ const sectionFourSpans = [1, 1, 1, 2];
 const fallbackCaption = "Lorem Ipsum";
 
 const sectionOneHeading = sectionOneProject?.title || "LACINIA VELIT";
-const sectionTwoHeading = sectionTwoProject?.title || "EFICITU ELIT";
 const sectionThreeHeading = sectionThreeProject?.title || "IPSUM DOLOR";
 const sectionFourHeading = sectionFourProject?.title || "DEUS REX";
 const sectionFiveHeading = sectionFiveProject?.title || "EX LOREM";
@@ -136,41 +133,15 @@ const sectionSixHeading = sectionSixProject?.title || "AMET EST";
   <section class="proposal-section">
     <div class="section-heading">
       <span class="section-number">2</span>
-      <h1>{sectionTwoHeading}</h1>
+      <h1>IPWN</h1>
     </div>
-    <div class="gallery-columnized" style="--columns: 3; --gutter: 4rem; --mobile-columns: 1;">
-      {sectionTwo.map((photo) => {
-        const imageUrl = photo?.image ? urlFor(photo.image).width(1400).url() : "";
-        const lightboxUrl = photo?.image ? urlFor(photo.image).width(2200).url() : "";
-        const srcSet = photo?.image ? buildSrcSet(photo.image, [500, 900, 1200, 1400]) : "";
-        const alt = photo?.alt || photo?.title || "Gallery image";
-        const caption = photo?.caption || fallbackCaption;
-
-        return (
-          <figure
-            class="media-item"
-            data-lightbox-item
-            data-lightbox-src={lightboxUrl || imageUrl}
-            data-lightbox-alt={alt}
-            data-lightbox-caption={caption}
-            tabindex={lightboxUrl ? 0 : undefined}
-          >
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                srcset={srcSet}
-                sizes="(min-width: 1024px) 30vw, 90vw"
-                alt={alt}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div class="media-placeholder">Add a photo</div>
-            )}
-            <figcaption class="caption">{caption}</figcaption>
-          </figure>
-        );
-      })}
+    <div class="lr_embed" style="position: relative; padding-bottom: 50%; height: 0; overflow: hidden;">
+      <iframe
+        id="iframe"
+        src="https://lightroom.adobe.com/embed/shares/720ad89d1e76408f965d63d816c5d519/slideshow?background_color=%232D2D2D&color=%23999999"
+        frameborder="0"
+        style="width:100%; height:100%; position: absolute; top:0; left:0;"
+      ></iframe>
     </div>
   </section>
 
